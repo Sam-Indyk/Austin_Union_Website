@@ -159,6 +159,24 @@ export const events: EventItem[] = [
     homeCard: { subtitle: 'A Workshop with Curt Steinhorst' },
   },
   {
+    id: 'evt-gracchi',
+    slug: 'do-the-gracchi-need-to-die-for-the-republic-to-survive',
+    status: 'published',
+    title: 'Do the Gracchi Need to Die for the Republic to Survive?',
+    summary: 'A debate between Isabella Reinhardt (UATX) and Max Lykins (UT Austin) on the killing of Tiberius and Gaius Gracchus.',
+    description:
+      '<p>Professors Isabella Reinhardt and Max Lykins debate whether Rome was right to kill the Gracchi, the two brothers whose reforms divided the late Republic.</p><p>Doors open at 5:00 pm. The debate begins at 5:30 pm.</p>',
+    startsAt: '2026-10-20T17:30:00-05:00',
+    endsAt: '2026-10-20T19:00:00-05:00',
+    locationName: 'UATX campus',
+    address: '101 W. 6th Street, Austin, TX 78701, USA',
+    // Placeholder card (the Wix site had no picture for this event); replace it in the admin.
+    image: img('do-the-gracchi-need-to-die-for-the-republic-to-survive', 'Austin Union debate: Do the Gracchi Need to Die for the Republic to Survive?'),
+    rsvp: { mode: 'native', partner: { kind: 'swoogo', url: 'https://uaustin.swoogo.com/Austin-Union-Debate' } },
+    featureOnHome: true,
+    homeCard: { subtitle: 'A Debate between Isabella Reinhardt and Max Lykins' },
+  },
+  {
     id: 'evt-jonathan-pageau',
     slug: 'jonathan-pageau-ai-and-transhumanism',
     status: 'published',

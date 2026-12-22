@@ -39,6 +39,8 @@ interface Campaign {
   status: string;
   when: string;
   sent: number;
+  opened: number;
+  clicked: number;
   failed: number;
   error: string | null;
 }
@@ -61,7 +63,7 @@ export function EmailPanel({ eventId, campaigns }: { eventId: string; campaigns:
             <div>
               <p className="email-panel__name">{k === 'announcement' ? 'Announcement' : 'Reminder to guests'}</p>
               <p className="muted small">
-                {c ? `${LABEL[c.status] ?? c.status}${c.when ? ` · ${c.when}` : ''}${c.sent ? ` · ${c.sent} sent` : ''}${c.failed ? ` · ${c.failed} failed` : ''}` : 'Set up when you save a published event'}
+                {c ? `${LABEL[c.status] ?? c.status}${c.when ? ` · ${c.when}` : ''}${c.sent ? ` · ${c.sent} sent · ${c.opened} opened · ${c.clicked} clicked` : ''}${c.failed ? ` · ${c.failed} failed` : ''}` : 'Set up when you save a published event'}
               </p>
               {c?.error && <p className="ui-error small">{c.error}</p>}
             </div>

@@ -9,6 +9,7 @@ import { toEvent } from '@/lib/content/db-source';
 import type { EventItem } from '@/lib/content/types';
 import { serviceClient } from '@/lib/supabase/clients';
 import { sendMail } from './send';
+import { trackHtml } from './tracking';
 import { eventAnnouncement, eventReminder, type Recipient, type RenderedEmail } from './templates';
 
 const SITE = process.env.NEXT_PUBLIC_SITE_URL ?? 'https://www.austinunion.org';
@@ -110,8 +111,9 @@ export function renderFor(kind: string, e: EventItem, r: Recipient, mailingAddre
   return kind === 'reminder' ? eventReminder(e, r) : eventAnnouncement(e, r, { mailingAddress });
 }
 
-/** Send (or continue sending) one campaign. Returns how many were sent this run. */
-export async function dispatchCampaign(campaignId: string, budget = 300): Promise<number> {
+/** Send (or continue sending) one campaign. Returns how many were sent this run.
+ *  The budget keeps one run inside hosting time limits; the next run continues the list. */
+export async function dispatchCampaign(campaignId: string, budget = 120): Promise<number> {
   const db = serviceClient();
   const c = (await db.from('email_campaigns').select('*').eq('id', campaignId).single()).data;
   if (!c || c.status === 'sent' || c.status === 'cancelled' || !c.event_id) return 0;
@@ -136,14 +138,14 @@ export async function dispatchCampaign(campaignId: string, budget = 300): Promis
   const worker = async () => {
     for (let t = queue.shift(); t; t = queue.shift()) {
       // Claim the address first so a parallel run can't double-send it.
-      const claim = await db.from('email_sends').insert({ campaign_id: c.id, person_id: t.personId, email: t.email, status: 'queued' }).select('id').single();
+      const claim = await db.from('email_sends').insert({ campaign_id: c.id, person_id: t.personId, email: t.email, status: 'queued' }).select('id, token').single();
       if (claim.error) continue;
       try {
         const mail = renderFor(c.kind, event, t, address);
         await sendMail({
           to: t.email,
           subject: mail.subject,
-          html: mail.html,
+          html: trackHtml(mail.html, claim.data.token, SITE),
           text: mail.text,
           // Mail apps' own unsubscribe button POSTs to the one-click endpoint.
           headers: t.unsubscribeUrl

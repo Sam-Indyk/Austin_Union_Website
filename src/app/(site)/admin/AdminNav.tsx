@@ -9,6 +9,7 @@ const TABS = [
   { href: '/admin/votes', label: 'Votes' },
   { href: '/admin/people', label: 'People & Members' },
   { href: '/admin/inbox', label: 'Inbox' },
+  { href: '/admin/stats', label: 'Stats' },
 ];
 
 export function AdminNavWithPath() {

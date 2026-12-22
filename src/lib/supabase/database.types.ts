@@ -145,14 +145,14 @@ isOneToOne: false
                   ]
                 },"email_sends": {
                   Row: {
-                    "campaign_id": string,"created_at": string,"email": string,"error": string | null,"id": number,"person_id": string | null,"provider_id": string | null,"sent_at": string | null,"status": string
+                    "clicked_at": string | null,"opened_at": string | null,"token": string,"campaign_id": string,"created_at": string,"email": string,"error": string | null,"id": number,"person_id": string | null,"provider_id": string | null,"sent_at": string | null,"status": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "campaign_id": string,"created_at"?: string,"email": string,"error"?: string | null,"id"?: never,"person_id"?: string | null,"provider_id"?: string | null,"sent_at"?: string | null,"status"?: string
+                    "clicked_at"?: string | null,"opened_at"?: string | null,"token"?: string,"campaign_id": string,"created_at"?: string,"email": string,"error"?: string | null,"id"?: never,"person_id"?: string | null,"provider_id"?: string | null,"sent_at"?: string | null,"status"?: string
                   }
                   Update: {
-                    "campaign_id"?: string,"created_at"?: string,"email"?: string,"error"?: string | null,"id"?: never,"person_id"?: string | null,"provider_id"?: string | null,"sent_at"?: string | null,"status"?: string
+                    "clicked_at"?: string | null,"opened_at"?: string | null,"token"?: string,"campaign_id"?: string,"created_at"?: string,"email"?: string,"error"?: string | null,"id"?: never,"person_id"?: string | null,"provider_id"?: string | null,"sent_at"?: string | null,"status"?: string
                   }
                   Relationships: [
                     {
@@ -464,6 +464,18 @@ isOneToOne: false
                            },
 "membership_is_current":
 { Args: { "m": Omit<Database["public"]['Tables']["memberships"]['Row'], Database["public"]['Tables']["memberships"]['ComputedFields']> }; Returns: boolean
+                           },
+"record_email_click":
+{ Args: { "p_token": string,"p_url": string }; Returns: undefined
+                           },
+"record_email_open":
+{ Args: { "p_token": string }; Returns: undefined
+                           },
+"record_page_view":
+{ Args: { "p_device": string,"p_path": string,"p_source": string,"p_visitor": string }; Returns: undefined
+                           },
+"site_stats":
+{ Args: { "p_days"?: number }; Returns: Json
                            },
 "retire_graduates":
 { Args: Record<PropertyKey, never>; Returns: number

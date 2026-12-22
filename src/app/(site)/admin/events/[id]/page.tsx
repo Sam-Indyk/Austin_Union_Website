@@ -20,7 +20,7 @@ async function EditEvent({ params, searchParams }: Pick<PageProps<'/admin/events
   const db = serviceClient();
   const [row, campaigns, rsvps] = await Promise.all([
     db.from('events').select('*').eq('id', id).maybeSingle(),
-    db.from('email_campaigns').select('id, kind, status, scheduled_at, sent_at, sent_count, failed_count, last_error').eq('event_id', id),
+    db.from('email_campaigns').select('id, kind, status, scheduled_at, sent_at, sent_count, failed_count, last_error, email_sends(status, opened_at, clicked_at)').eq('event_id', id),
     db.from('rsvps').select('status, checked_in_at').eq('event_id', id),
   ]);
   const e = row.data;
@@ -58,6 +58,8 @@ async function EditEvent({ params, searchParams }: Pick<PageProps<'/admin/events
               status: c.status,
               when: c.sent_at ? `Sent ${dateFmt.format(new Date(c.sent_at))}` : c.scheduled_at ? dateFmt.format(new Date(c.scheduled_at)) : '',
               sent: c.sent_count,
+              opened: c.email_sends.filter((s) => s.status === 'sent' && s.opened_at).length,
+              clicked: c.email_sends.filter((s) => s.status === 'sent' && s.clicked_at).length,
               failed: c.failed_count,
               error: c.last_error,
             }))}

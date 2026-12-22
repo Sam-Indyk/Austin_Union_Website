@@ -31,7 +31,10 @@ from `src/lib/content/seed.ts` through `src/lib/content/repo.ts`.
   `/vote/<name>/present`. Initial + final debate votes with swing, or single votes;
   configurable eligibility, result visibility and secret ballots.
 
-**Next:** hosting (Supabase + Vercel under the society's own account — see
+- Stats at `/admin/stats`: page views, visitors, sources, email opens and clicks,
+  RSVPs and check-ins. No cookies or IP addresses are stored.
+
+**Next:** hosting (Supabase + Netlify under the society's own account — see
 [docs/OPERATIONS.md](docs/OPERATIONS.md)), DNS cut-over, Swoogo registration
 for UATX events, Stripe for dues and donations.
 

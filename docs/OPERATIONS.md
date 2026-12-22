@@ -53,7 +53,7 @@ about $4 per user per month) or 1Password Teams. Create one vault, "Austin
 Union — Web", that holds:
 
 - the permanent account's password and backup codes;
-- the registrar, GitHub, Vercel, Supabase, Google Cloud and Stripe logins;
+- the registrar, GitHub, Netlify, Supabase, Google Cloud and Stripe logins;
 - the website's secrets: `SUPABASE_SERVICE_ROLE_KEY`, `CRON_SECRET`,
   `VOTE_SECRET`, the Google client secret and the SMTP password.
 
@@ -68,23 +68,47 @@ Outgoing officers are removed from the vault on handover.
 | **Domain registrar** | `austinunion.org` itself | permanent account | none needed | about $10–20 a year |
 | **Google Workspace** | email, groups, sign-in | permanent account (super admin) | their own accounts | the seats you already pay for |
 | **GitHub** | the website's code | an organisation, e.g. `austin-union` | members | free |
-| **Vercel** | runs the website | team owned by the permanent account | members | free (Hobby) or $20 a month (Pro) |
+| **Netlify** | runs the website | team owned by the permanent account | one owner on Free and Personal | free, or $9 a month (Personal) |
 | **Supabase** | database, sign-in, photo storage | organisation owned by the permanent account | members | free, or $25 a month (Pro) |
 | **Google Cloud** | the "Continue with Google" button only | project under the austinunion.org organisation | none needed | free |
 | **Stripe** (later) | dues and donations | permanent account | team members | per transaction |
 
-Prices are as of November 2026; check before signing up.
+Prices are as of December 2026; check before signing up.
 
-**Recommended at launch:**
+**Recommended at launch: both free plans, $0 a month.**
 
-- **Supabase:** use Pro ($25 a month). Free projects are paused after about a
-  week without activity, which would take the site down during summer. Pro
-  also includes daily backups.
-- **Vercel:** the free Hobby plan is meant for personal, non-commercial
-  projects. A society site that takes donations is a grey area, so move to Pro
-  once Stripe is added.
-- **Total:** $25–45 a month, against the $50 Wix costs now, before counting
-  the Workspace seats you already pay for.
+- **Netlify Free** includes 300 credits a month. Publishing a new version of
+  the code costs 15, and each GB of traffic costs 20. Editing pages and events
+  on the site itself doesn't publish code. If the credits run out, the site is
+  **paused** until the next month, so check usage before a large event and move
+  to Personal ($9, 1,000 credits) if it passes about 200.
+  (Vercel's free plan is for personal, non-commercial sites, which is why it
+  isn't the choice here.)
+- **Supabase Free** pauses a project after a week without activity. The
+  scheduled email job (section 4) uses the database every five minutes, which
+  should keep it active; Supabase doesn't promise this. Free has **no automatic
+  backups**: export the guest list and contacts now and then, or move to Pro
+  ($25 a month) for daily backups.
+
+### Setting up Netlify
+
+1. Sign up at netlify.com as the permanent account, then **Add new project →
+   Import from GitHub** and pick this repository. `netlify.toml` holds the
+   build settings.
+2. Under **Project configuration → Environment variables**, add every name in
+   `.env.example` that applies, with production values.
+   `NEXT_PUBLIC_SITE_URL` is `https://austinunion.org`. `VOTE_SECRET` and
+   `CRON_SECRET` are two different long random strings.
+3. Load the database: in a local copy, run `npx supabase link` and
+   `npx supabase db push`, then `npm run db:seed` with the production keys.
+4. Check the site at its `*.netlify.app` address, including sign-in, an RSVP and
+   a test email, before touching the domain.
+5. Add `austinunion.org` under **Domain management**, then change only the
+   website records at the domain's DNS provider. **Leave the MX and TXT records
+   alone**: they run the @austinunion.org email.
+
+Uploads through the site may be limited to a few MB per request by the host.
+If a photo is refused, use a smaller copy.
 
 **Before cancelling Wix**, find out where the domain is registered. If it was
 bought through Wix, transfer it out first, to Cloudflare Registrar, Porkbun or
@@ -94,7 +118,7 @@ one mistake that can't be fixed.
 
 **Move the code.** Create the GitHub organisation, then transfer
 `Sam-Indyk/Austin_Union_Website` to it (Settings → Transfer). GitHub redirects
-the old URL, and Vercel reconnects to the new location.
+the old URL, and Netlify reconnects to the new location.
 
 ---
 
@@ -111,7 +135,7 @@ any of them. Two consequences:
 - **Grant admin to the incoming officers** in **Officers' Desk → People &
   Members → (person) → Staff access**. Then remove the outgoing ones.
 
-**Break-glass access.** The hosting setting `ADMIN_EMAILS` (kept in Vercel,
+**Break-glass access.** The hosting setting `ADMIN_EMAILS` (kept in Netlify,
 not in the database) lists the addresses that are *always* admins. Signing in
 with one of them restores admin access, even if every officer was removed in
 the app by mistake.
@@ -150,7 +174,7 @@ account, and mail from your own domain is trusted.
    server `smtp-relay.gmail.com`), or a sending service such as Resend.
 3. Optional: add `events@austinunion.org` as a "Send mail as" address so
    emails come from the events address.
-4. Set these in Vercel:
+4. Set these in Netlify:
    ```
    SMTP_URL=smtps://austinunion%40austinunion.org:<app-password>@smtp.gmail.com:465
    EMAIL_FROM="Austin Union <events@austinunion.org>"
@@ -171,14 +195,13 @@ changing `SMTP_URL`. Nothing else changes.
 Reminders, and announcements for events scheduled to publish later, are sent
 by `/api/cron/dispatch`. Something has to call it every few minutes. (An
 announcement for an event that goes live right away is sent as soon as it's
-saved.) Vercel's free plan only allows daily jobs, so use the database's own
-scheduler. In Supabase → SQL Editor, run this once, with your own values:
+saved.) Use the database's own scheduler. In Supabase → SQL Editor, run this once, with your own values:
 
 ```sql
 create extension if not exists pg_net;
 
 select vault.create_secret('https://austinunion.org', 'site_url');
-select vault.create_secret('<the CRON_SECRET from Vercel>', 'cron_secret');
+select vault.create_secret('<the CRON_SECRET from Netlify>', 'cron_secret');
 
 select cron.schedule('send-scheduled-email', '*/5 * * * *', $$
   select net.http_get(
@@ -192,6 +215,22 @@ $$);
 
 To check it's working, look in Supabase → Integrations → Cron → job history,
 or at the Emails panel on an event, which shows "Sent · N sent".
+
+---
+
+### Stats
+
+**Officers' Desk → Stats** shows page views, daily visitors, where visitors came
+from, RSVPs and check-ins per event, new subscribers and unsubscribes, and how many
+people opened and clicked each announcement and reminder.
+
+- No cookies and no IP addresses are stored. Voting, account and admin pages
+  aren't counted.
+- Opens are approximate. Apple Mail can load images nobody looked at, and some
+  apps block them. Clicks are more reliable.
+- Counting starts at launch; the history in Wix isn't carried over. Export
+  anything worth keeping before cancelling Wix.
+- RSVPs made on Swoogo for UATX events aren't included.
 
 ---
 
@@ -229,7 +268,7 @@ while signed in as the permanent account.
    Authentication → URL Configuration, set the Site URL to
    `https://austinunion.org` and add `https://austinunion.org/auth/callback` to
    the redirect URLs.
-5. **Show the button.** Set `NEXT_PUBLIC_GOOGLE_SIGNIN=on` in Vercel and
+5. **Show the button.** Set `NEXT_PUBLIC_GOOGLE_SIGNIN=on` in Netlify and
    redeploy.
 6. **Test with a `@student.uaustin.org` account.** UATX's own Google admin
    controls whether students may use outside apps. If students see "Access
@@ -252,7 +291,7 @@ address.
 
 **Outgoing officers**
 - [ ] Add a personal email under Account → Add another email.
-- [ ] Get removed from the password-manager vault, GitHub, Vercel, Supabase and
+- [ ] Get removed from the password-manager vault, GitHub, Netlify, Supabase and
       Stripe teams.
 - [ ] Have their Workspace seat renamed (if role-based) or deleted. Move their
       Drive files to the shared drive first.
@@ -267,16 +306,16 @@ address.
 **The President**
 - [ ] Change the permanent account's password. Pass on the security key and
       check where the second one is.
-- [ ] Confirm `ADMIN_EMAILS` in Vercel still lists `austinunion@austinunion.org`.
+- [ ] Confirm `ADMIN_EMAILS` in Netlify still lists `austinunion@austinunion.org`.
 - [ ] Check the domain's renewal date and the card that pays for it and for
-      Supabase and Vercel.
+      Supabase and Netlify.
 - [ ] Update Stripe's account representative (it must be a real person).
 
 ---
 
 ## 7. If something breaks
 
-- **Site down.** Check Vercel → Deployments. Redeploying the last good
+- **Site down.** Check Netlify → Deploys. Redeploying the last good
   deployment takes a minute.
 - **Pages load but show nothing new, or forms fail.** Check whether the Supabase
   project is paused (free plan) or over its limits.

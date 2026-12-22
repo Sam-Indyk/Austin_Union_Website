@@ -1,0 +1,8 @@
+# Hosting on Netlify. Environment variables are set in the Netlify dashboard
+# (see docs/OPERATIONS.md); never put keys in this file.
+[build]
+  command = "npm run build"
+  publish = ".next"
+
+[build.environment]
+  NODE_VERSION = "22"
