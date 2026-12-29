@@ -84,11 +84,24 @@ Prices are as of December 2026; check before signing up.
   to Personal ($9, 1,000 credits) if it passes about 200.
   (Vercel's free plan is for personal, non-commercial sites, which is why it
   isn't the choice here.)
-- **Supabase Free** pauses a project after a week without activity. The
-  scheduled email job (section 4) uses the database every five minutes, which
-  should keep it active; Supabase doesn't promise this. Free has **no automatic
+- **Supabase Free** pauses a project after a week without activity. A small
+  job keeps it active (see "Keeping the database awake" below). Free has **no automatic
   backups**: export the guest list and contacts now and then, or move to Pro
   ($25 a month) for daily backups.
+
+### Keeping the database awake
+
+Supabase asks for "a few" requests a day to count a free project as active.
+`netlify/functions/keep-database-awake.mts` reads one row every four hours. It
+uses the site's own settings, so there is nothing to set up. It only runs on the
+published site, so publish the site within a week of creating the database.
+
+To check it: Netlify → Logs → Functions → `keep-database-awake`. **Run now**
+should log "Database is awake." The scheduled email job (section 4) also uses
+the database every five minutes, as a second safeguard.
+
+If the project is paused anyway, open it in Supabase and press **Restore**. A
+paused project can be restored for up to a year.
 
 ### Setting up Netlify
 
